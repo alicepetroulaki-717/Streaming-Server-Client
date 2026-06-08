@@ -28,7 +28,7 @@ public class ClientSessionHandler implements Runnable {
 
     @Override
     public void run() {
-        System.out.println("Συνδέθηκε νέος πελάτης από: " + clientSocket.getInetAddress().getHostAddress());
+        System.out.println("New client connected from: " + clientSocket.getInetAddress().getHostAddress());
 
         try (
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
@@ -37,7 +37,7 @@ public class ClientSessionHandler implements Runnable {
             String message = bufferedReader.readLine();
 
             if (message == null || message.isBlank()) {
-                System.out.println("Δεν ελήφθη έγκυρο πρώτο μήνυμα από τον πελάτη.");
+                System.out.println("Didn't receive initial message");
                 return;
             }
 
@@ -64,7 +64,7 @@ public class ClientSessionHandler implements Runnable {
 
             if (videoFiles.isEmpty()) {
                 printWriter.println(ProtocolMessages.EMPTY_LIST);
-                System.out.println("Δεν βρέθηκαν κατάλληλα αρχεία για τον πελάτη.");
+                System.out.println("No valid files found for client");
                 return;
             }
 
@@ -77,7 +77,7 @@ public class ClientSessionHandler implements Runnable {
             String message2 = bufferedReader.readLine();
 
             if (message2 == null || message2.isBlank()) {
-                System.out.println("Δεν ελήφθη δεύτερο μήνυμα από τον πελάτη.");
+                System.out.println("No second message received from client");
                 return;
             }
 
@@ -125,19 +125,19 @@ public class ClientSessionHandler implements Runnable {
             boolean startCompleted = startStream(commands);
 
             if (startCompleted) {
-                System.out.println("Η μετάδοση ξεκίνησε για το αρχείο: " + fileName);
+                System.out.println("Broadcast started for file: " + fileName);
             } else {
-                System.out.println("Απέτυχε η εκκίνηση της μετάδοσης για το αρχείο: " + fileName);
+                System.out.println("Failed starting broadcast for file: " + fileName);
             }
 
         } catch (Exception e) {
-            System.out.println("Σφάλμα κατά την επικοινωνία με τον πελάτη: " + e.getMessage());
+            System.out.println("Error with client: " + e.getMessage());
         } finally {
             try {
                 clientSocket.close();
-                System.out.println("Η σύνδεση με τον πελάτη τερματίστηκε.");
+                System.out.println("Ended connection with client");
             } catch (IOException e) {
-                System.out.println("Σφάλμα κατά το κλείσιμο του socket πελάτη: " + e.getMessage());
+                System.out.println("Error closing client socket: " + e.getMessage());
             }
         }
     }
@@ -173,7 +173,7 @@ public class ClientSessionHandler implements Runnable {
             processBuilder.start();
             return true;
         } catch (IOException e) {
-            System.out.println("Σφάλμα κατά την εκκίνηση του ffmpeg stream: " + e.getMessage());
+            System.out.println("Failed starting ffmpeg stream: " + e.getMessage());
             return false;
         }
     }

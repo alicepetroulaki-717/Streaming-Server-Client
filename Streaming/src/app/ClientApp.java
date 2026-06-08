@@ -35,8 +35,8 @@ public class ClientApp {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            System.out.println("Εκκίνηση Streaming Client...");
-            logger.info("Εκκίνηση Streaming Client...");
+            System.out.println("Starting Streaming Client");
+            logger.info("Starting Streaming Client");
 
             clientGui = new ClientGui();
             speedEstimator = new ConnectionSpeedEstimator();
@@ -55,14 +55,14 @@ public class ClientApp {
 
     private static void loadAvailableVideos(double connectionSpeedMbps) {
         try {
-            clientGui.setStatus("Συνδεση με τον server...");
+            clientGui.setStatus("Connection with the server");
 
             socket = new Socket(SERVER_HOST, SERVER_PORT);
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             writer = new PrintWriter(socket.getOutputStream(), true);
 
-            System.out.println("Επιτυχής σύνδεση με τον server.");
-            logger.info("Επιτυχής σύνδεση με τον server.");
+            System.out.println("Successful connection with server");
+            logger.info("Successful connection with server");
 
             String selectedFormat = clientGui.getSelectedFormat();
             String initialRequest = connectionSpeedMbps + "|" + selectedFormat;
@@ -72,22 +72,22 @@ public class ClientApp {
             List<String> availableVideos = readVideoListFromServer(reader);
 
             if (availableVideos == null || availableVideos.isEmpty()) {
-                clientGui.showError("Δεν βρέθηκαν διαθέσιμα βίντεο για τη μορφή και την ταχύτητά σου.");
-                clientGui.setStatus("Δεν βρεθηκαν διαθεσιμα βιντεο");
+                clientGui.showError("No videos found for this type and speed");
+                clientGui.setStatus("No videos found");
                 closeConnection();
                 return;
             }
 
             clientGui.showVideos(availableVideos);
-            clientGui.setStatus("Βρεθηκαν " + availableVideos.size() + " διαθεσιμα βιντεο");
-            clientGui.showInfo("Η λίστα διαθέσιμων βίντεο φορτώθηκε επιτυχώς.");
+            clientGui.setStatus("There are " + availableVideos.size() + "available videos");
+            clientGui.showInfo("List of available videos loaded successfully");
 
         } catch (Exception e) {
-            System.out.println("Σφάλμα κατά την επικοινωνία με τον server: " + e.getMessage());
-            logger.severe("Σφάλμα κατά την επικοινωνία με τον server: " + e.getMessage());
+            System.out.println("Error connecting with server: " + e.getMessage());
+            logger.severe("Error connecting with server: " + e.getMessage());
 
-            clientGui.showError("Δεν ήταν δυνατή η επικοινωνία με τον server.");
-            clientGui.setStatus("Σφαλμα συνδεσης");
+            clientGui.showError("Error connecting with server");
+            clientGui.setStatus("Connection Error");
             closeConnection();
         }
     }
@@ -95,14 +95,14 @@ public class ClientApp {
     private static void startSelectedVideo() {
         try {
             if (socket == null || socket.isClosed() || writer == null || reader == null) {
-                clientGui.showError("Πρέπει πρώτα να φορτώσεις τη λίστα διαθέσιμων βίντεο.");
+                clientGui.showError("Must load list of available videos first");
                 return;
             }
 
             String selectedVideo = clientGui.getSelectedVideo();
 
             if (selectedVideo == null || selectedVideo.isBlank()) {
-                clientGui.showError("Δεν επιλέχθηκε αρχείο βίντεο.");
+                clientGui.showError("No video file selected");
                 return;
             }
 
@@ -110,15 +110,15 @@ public class ClientApp {
 
             if (selectedProtocol == null) {
                 selectedProtocol = chooseAutomaticProtocol(selectedVideo);
-                System.out.println("Δεν επιλέχθηκε πρωτόκολλο. Χρησιμοποιείται αυτόματα το: " + selectedProtocol);
-                logger.info("Δεν επιλέχθηκε πρωτόκολλο. Χρησιμοποιείται αυτόματα το: " + selectedProtocol);
+                System.out.println("No protocol selected. Automatically selected: " + selectedProtocol);
+                logger.info("No protocol selected. Automatically selected: " + selectedProtocol);
             }
 
             boolean playerStarted = clientPlayer.startReceptionAndPlayback(selectedProtocol, STREAM_PORT);
 
             if (!playerStarted) {
-                clientGui.showError("Απέτυχε η εκκίνηση της λήψης βίντεο.");
-                clientGui.setStatus("Αποτυχια εκκινησης player");
+                clientGui.showError("Failed to download video");
+                clientGui.setStatus("Failed to start player");
                 return;
             }
 
@@ -128,32 +128,32 @@ public class ClientApp {
             String serverResponse = reader.readLine();
 
             if (serverResponse == null) {
-                clientGui.showError("Ο server δεν απάντησε.");
-                clientGui.setStatus("Ο server δεν απαντησε");
+                clientGui.showError("Server is not responding");
+                clientGui.setStatus("Server did not respond");
                 closeConnection();
                 return;
             }
 
             if (serverResponse.startsWith(ProtocolMessages.READY)) {
-                clientGui.showInfo("Η μετάδοση ξεκίνησε επιτυχώς.");
-                logger.info("Η μετάδοση ξεκίνησε επιτυχώς.");
+                clientGui.showInfo("Stream started successfully");
+                logger.info("Stream started successfully");
 
-                clientGui.setStatus("Η μεταδοση ξεκινησε");
-                System.out.println("Η μετάδοση ξεκίνησε επιτυχώς.");
+                clientGui.setStatus("Stream started");
+                System.out.println("Stream started successfully");
             } else if (serverResponse.startsWith(ProtocolMessages.ERROR)) {
-                clientGui.showError("Ο server επέστρεψε σφάλμα: " + serverResponse);
-                clientGui.setStatus("Σφαλμα απο server");
+                clientGui.showError("Server got an error: " + serverResponse);
+                clientGui.setStatus("Error from server");
             } else {
-                clientGui.showInfo("Ελήφθη απάντηση από τον server: " + serverResponse);
-                clientGui.setStatus("Απαντηση απο server");
+                clientGui.showInfo("Received response from server " + serverResponse);
+                clientGui.setStatus("Response from server");
             }
 
         } catch (Exception e) {
-            System.out.println("Σφάλμα κατά την εκκίνηση του stream: " + e.getMessage());
-            logger.severe("Σφάλμα κατά την εκκίνηση του stream: " + e.getMessage());
+            System.out.println("Error starting stream: " + e.getMessage());
+            logger.severe("Error starting stream: " + e.getMessage());
 
-            clientGui.showError("Παρουσιάστηκε σφάλμα κατά την εκκίνηση του stream.");
-            clientGui.setStatus("Σφαλμα κατα την εκκινηση stream");
+            clientGui.showError("Error starting stream");
+            clientGui.setStatus("Error starting stream");
         } finally {
             closeConnection();
         }
@@ -172,7 +172,7 @@ public class ClientApp {
         }
 
         if (!line.equals(ProtocolMessages.LIST_START)) {
-            throw new Exception("Μη αναμενόμενη απάντηση από τον server.");
+            throw new Exception("Unexpected response from server");
         }
 
         while ((line = reader.readLine()) != null) {
@@ -212,8 +212,8 @@ public class ClientApp {
                 socket.close();
             }
         } catch (Exception e) {
-            System.out.println("Σφάλμα κατά το κλείσιμο της σύνδεσης: " + e.getMessage());
-            logger.warning("Σφάλμα κατά το κλείσιμο της σύνδεσης: " + e.getMessage());
+            System.out.println("Error ending connection: " + e.getMessage());
+            logger.warning("Error ending connection: " + e.getMessage());
         } finally {
             reader = null;
             writer = null;

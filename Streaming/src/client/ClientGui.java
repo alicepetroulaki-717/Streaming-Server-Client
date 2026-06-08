@@ -34,28 +34,28 @@ public class ClientGui extends JFrame {
         videoListModel = new DefaultListModel<>();
         videoList = new JList<>(videoListModel);
 
-        loadButton = new JButton("Φόρτωση διαθέσιμων βίντεο");
-        playButton = new JButton("Έναρξη αναπαραγωγής");
+        loadButton = new JButton("Loading available videos");
+        playButton = new JButton("Starting");
 
-        speedLabel = new JLabel("Ταχύτητα σύνδεσης: - Mbps");
-        statusLabel = new JLabel("Κατάσταση: αναμονή");
+        speedLabel = new JLabel("Connection speed: - Mbps");
+        statusLabel = new JLabel("Waiting");
     }
 
     private void buildLayout() {
         JPanel topPanel = new JPanel(new GridLayout(3, 2, 8, 8));
         topPanel.setBorder(BorderFactory.createTitledBorder("Ρυθμίσεις"));
 
-        topPanel.add(new JLabel("Μορφή βίντεο:"));
+        topPanel.add(new JLabel("Video type:"));
         topPanel.add(formatComboBox);
 
-        topPanel.add(new JLabel("Πρωτόκολλο μετάδοσης:"));
+        topPanel.add(new JLabel("Protocol:"));
         topPanel.add(protocolComboBox);
 
         topPanel.add(speedLabel);
         topPanel.add(loadButton);
 
         JPanel centerPanel = new JPanel(new BorderLayout());
-        centerPanel.setBorder(BorderFactory.createTitledBorder("Διαθέσιμα βίντεο"));
+        centerPanel.setBorder(BorderFactory.createTitledBorder("Available videos"));
         centerPanel.add(new JScrollPane(videoList), BorderLayout.CENTER);
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
@@ -87,7 +87,7 @@ public class ClientGui extends JFrame {
     }
 
     public void setConnectionSpeed(double speedMbps) {
-        speedLabel.setText("Ταχύτητα σύνδεσης: " + speedMbps + " Mbps");
+        speedLabel.setText("Connection speed: " + speedMbps + " Mbps");
     }
 
     public void showVideos(List<String> videos) {
@@ -107,14 +107,14 @@ public class ClientGui extends JFrame {
     }
 
     public void setStatus(String message) {
-        statusLabel.setText("Κατάσταση: " + message);
+        statusLabel.setText("Status: " + message);
     }
 
     public void showInfo(String message) {
-        JOptionPane.showMessageDialog(this, message, "Πληροφορία", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 }

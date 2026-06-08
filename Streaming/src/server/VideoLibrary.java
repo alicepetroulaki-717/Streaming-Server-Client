@@ -24,19 +24,19 @@ public class VideoLibrary {
         File videoFile = new File(videoFilePath);
 
         if (!videoFile.exists()) {
-            System.out.println("Ο φάκελος των βίντεο δεν υπάρχει: " + videoFilePath);
+            System.out.println("Folder for videos does not exist: " + videoFilePath);
             return;
         }
 
         if (!videoFile.isDirectory()) {
-            System.out.println("Το μονοπάτι δεν αντιστοιχεί σε φάκελο: " + videoFilePath);
+            System.out.println("Path does not match the folder: " + videoFilePath);
             return;
         }
 
         File[] files = videoFile.listFiles();
 
         if (files == null) {
-            System.out.println("Δεν ήταν δυνατή η ανάγνωση των αρχείων του φακέλου βίντεο.");
+            System.out.println("Could not read files from folder");
             return;
         }
 
@@ -49,13 +49,13 @@ public class VideoLibrary {
 
             if (videoFromFile != null) {
                 videoList.add(videoFromFile);
-                System.out.println("Βρέθηκε έγκυρο αρχείο βίντεο: " + videoFromFile.fullFile());
+                System.out.println("Found valid video file: " + videoFromFile.fullFile());
             } else {
-                System.out.println("Παραλείπεται μη έγκυρο αρχείο: " + file.getName());
+                System.out.println("Skipping invalid file: " + file.getName());
             }
         }
 
-        System.out.println("Η φόρτωση των αρχείων ολοκληρώθηκε. Συνολικά έγκυρα αρχεία: " + videoList.size());
+        System.out.println("Loading files completed. Valid files: " + videoList.size());
     }
 
     public List<VideoFile> findListOfVideoFiles() {
@@ -107,11 +107,11 @@ public class VideoLibrary {
 
     public void displayAllVideos() {
         if (videoList.isEmpty()) {
-            System.out.println("Δεν υπάρχουν διαθέσιμα αρχεία βίντεο.");
+            System.out.println("No available video files");
             return;
         }
 
-        System.out.println("Διαθέσιμα αρχεία βίντεο:");
+        System.out.println("Available video files:");
         for (VideoFile videoFile : videoList) {
             System.out.println("- " + videoFile.fullFile());
         }

@@ -38,15 +38,15 @@ public class ServerApp {
         FfmpegCommandFactory commandFactory = new FfmpegCommandFactory(FFMPEG_COMMAND);
 
         try (ServerSocket serverSocket = new ServerSocket(SERVER_PORT)) {
-            System.out.println("Ο Streaming Server ξεκίνησε επιτυχώς.");
-            logger.info("Ο Streaming Server ξεκίνησε επιτυχώς.");
+            System.out.println("Streaming Server started");
+            logger.info("Streaming Server started");
 
-            System.out.println("Ο server ακούει στην πόρτα: " + SERVER_PORT);
-            logger.info("Ο server ακούει στην πόρτα: " + SERVER_PORT);
+            System.out.println("Server listening to port: " + SERVER_PORT);
+            logger.info("Server listening to port: " + SERVER_PORT);
 
             while (true) {
-                System.out.println("Αναμονή για σύνδεση από πελάτη...");
-                logger.info("Αναμονή για σύνδεση από πελάτη...");
+                System.out.println("Waiting for connection from client");
+                logger.info("Waiting for connection from client");
 
                 Socket clientSocket = serverSocket.accept();
 
@@ -61,8 +61,8 @@ public class ServerApp {
             }
 
         } catch (IOException e) {
-            System.out.println("Σφάλμα κατά την εκκίνηση του server: " + e.getMessage());
-            logger.severe("Σφάλμα κατά την εκκίνηση του server: " + e.getMessage());
+            System.out.println("Error starting server: " + e.getMessage());
+            logger.severe("Error starting server: " + e.getMessage());
         }
     }
 }

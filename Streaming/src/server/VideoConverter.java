@@ -34,7 +34,7 @@ public class VideoConverter {
         VideoFile referenceFile = findReferenceFile(videoList);
 
         if (maxResolution == null || referenceFile == null) {
-            System.out.println("Αδυναμία εύρεσης αρχείου αναφοράς για την ταινία: " + videoName);
+            System.out.println("Could not find file for video: " + videoName);
             return;
         }
 
@@ -50,8 +50,8 @@ public class VideoConverter {
                     String newFileName = videoName + "-" + resolution.getDescription() + "." + videoType;
                     String outputPathInfo = videoFilePath + File.separator + newFileName;
 
-                    System.out.println("Λείπει το αρχείο: " + newFileName);
-                    System.out.println("Ξεκινά δημιουργία νέου αρχείου...");
+                    System.out.println("Missing file: " + newFileName);
+                    System.out.println("New file creation started");
 
                     boolean conversionCompletion = startConversion(
                             referenceFile.getFilePath(),
@@ -60,9 +60,9 @@ public class VideoConverter {
                     );
 
                     if (conversionCompletion) {
-                        System.out.println("Η δημιουργία ολοκληρώθηκε επιτυχώς για το αρχείο: " + newFileName);
+                        System.out.println("File creation completed for: " + newFileName);
                     } else {
-                        System.out.println("Αποτυχία δημιουργίας για το αρχείο: " + newFileName);
+                        System.out.println("File creation failed for: " + newFileName);
                     }
                 }
             }
@@ -132,7 +132,7 @@ public class VideoConverter {
 
             return exitCode == 0;
         } catch (IOException | InterruptedException e) {
-            System.out.println("Παρουσιάστηκε σφάλμα κατά τη μετατροπή βίντεο: " + e.getMessage());
+            System.out.println("Error while converting video: " + e.getMessage());
             return false;
         }
     }

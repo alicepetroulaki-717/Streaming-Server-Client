@@ -21,7 +21,7 @@ public class ClientPlayer {
         List<String> clientEntry = createClientEntry(protocol, port);
 
         if (clientEntry == null || clientEntry.isEmpty()) {
-            System.out.println("Αδυναμία δημιουργίας εντολής λήψης.");
+            System.out.println("Failed playback ");
             return false;
         }
 
@@ -30,10 +30,10 @@ public class ClientPlayer {
 
         try {
             processBuilder.start();
-            System.out.println("Η λήψη και αναπαραγωγή του βίντεο ξεκίνησε.");
+            System.out.println("Video download and playback has started");
             return true;
         } catch (IOException e) {
-            System.out.println("Σφάλμα κατά την εκκίνηση της αναπαραγωγής: " + e.getMessage());
+            System.out.println("Error starting playback " + e.getMessage());
             return false;
         }
     }
@@ -59,7 +59,7 @@ public class ClientPlayer {
         entry.add("tcp://0.0.0.0:" + receptionPort + "?listen=1");
         entry.add("-f");
         entry.add("sdl");
-        entry.add("ParathyroAnaparagogis");
+        entry.add("PlaybackWindow");
 
         return entry;
     }
@@ -72,7 +72,7 @@ public class ClientPlayer {
         entry.add("udp://0.0.0.0:" + receptionPort);
         entry.add("-f");
         entry.add("sdl");
-        entry.add("ParathyroAnaparagogis");
+        entry.add("PlaybackWindow");
 
         return entry;
     }
@@ -87,7 +87,7 @@ public class ClientPlayer {
         entry.add("rtp://0.0.0.0:" + receptionPort);
         entry.add("-f");
         entry.add("sdl");
-        entry.add("ParathyroAnaparagogis");
+        entry.add("PlaybackWindow");
 
         return entry;
     }
