@@ -24,8 +24,7 @@ recordings/
 Streaming/recordings/
 *_received.ts
 
-videos/
-Streaming/videos/
+
 
 ffmpeg/
 ffmpeg-*/
