@@ -1,17 +1,19 @@
 package client;
 
-import java.util.Random;
+import java.util.logging.Logger;
 
 public class ConnectionSpeedEstimator {
 
-    public double estimateConnectionSpeed() {
+    private static final Logger logger = Logger.getLogger(ConnectionSpeedEstimator.class.getName());
 
+    public double estimateConnectionSpeed() {
         long startTime = System.nanoTime();
 
         try {
             Thread.sleep(1200);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            logger.warning("Speed estimation was interrupted");
         }
 
         long endTime = System.nanoTime();
@@ -20,7 +22,10 @@ public class ConnectionSpeedEstimator {
         double simulatedDownloadedMb = 4.0 + Math.random() * 8.0;
         double speedMbps = simulatedDownloadedMb / elapsedSeconds;
 
-        return Math.round(speedMbps * 100.0) / 100.0;
+        double roundedSpeed = Math.round(speedMbps * 100.0) / 100.0;
 
+        logger.info("Estimated connection speed: " + roundedSpeed + " Mbps");
+
+        return roundedSpeed;
     }
 }

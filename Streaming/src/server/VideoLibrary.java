@@ -10,8 +10,8 @@ import model.VideoFile;
 import util.VideoNameParser;
 
 public class VideoLibrary {
-    private String videoFilePath;
-    private List<VideoFile> videoList;
+    private final String videoFilePath;
+    private final List<VideoFile> videoList;
 
     public VideoLibrary(String videoFilePath) {
         this.videoFilePath = videoFilePath;

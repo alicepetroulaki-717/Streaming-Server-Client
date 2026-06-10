@@ -1,10 +1,11 @@
 package app;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 import model.VideoFile;
@@ -14,22 +15,27 @@ import server.VideoConverter;
 import server.VideoLibrary;
 
 public class ServerApp {
+
     private static final Logger logger = Logger.getLogger(ServerApp.class.getName());
 
     private static final int SERVER_PORT = 5000;
-    private static final String VIDEO_FOLDER_PATH = "videos";
-    private static final String FFMPEG_COMMAND = "ffmpeg";
+    private static final String FFMPEG_COMMAND = "C:\\Users\\user\\OneDrive\\Desktop\\ffmpeg-8.1.1-essentials_build\\bin\\ffmpeg.exe";
 
     public static void main(String[] args) {
-        System.out.println("Εκκίνηση Streaming Server...");
-        logger.info("Εκκίνηση Streaming Server...");
+        System.out.println("Starting Streaming Server...");
+        logger.info("Starting Streaming Server...");
 
-        VideoLibrary videoLibraryHandler = new VideoLibrary(VIDEO_FOLDER_PATH);
+        String videoFolderPath = findVideosFolderPath();
+
+        System.out.println("Using videos folder: " + new File(videoFolderPath).getAbsolutePath());
+        logger.info("Using videos folder: " + new File(videoFolderPath).getAbsolutePath());
+
+        VideoLibrary videoLibraryHandler = new VideoLibrary(videoFolderPath);
         videoLibraryHandler.loadVideoFiles();
 
         Map<String, List<VideoFile>> videoMap = videoLibraryHandler.groupVideos();
 
-        VideoConverter videoConverter = new VideoConverter(VIDEO_FOLDER_PATH, FFMPEG_COMMAND);
+        VideoConverter videoConverter = new VideoConverter(videoFolderPath, FFMPEG_COMMAND);
         videoConverter.createMissingVideos(videoMap);
 
         videoLibraryHandler.loadVideoFiles();
@@ -64,5 +70,27 @@ public class ServerApp {
             System.out.println("Error starting server: " + e.getMessage());
             logger.severe("Error starting server: " + e.getMessage());
         }
+    }
+
+    private static String findVideosFolderPath() {
+        File directVideosFolder = new File("videos");
+
+        if (directVideosFolder.exists() && directVideosFolder.isDirectory()) {
+            return "videos";
+        }
+
+        File nestedVideosFolder = new File("Streaming/videos");
+
+        if (nestedVideosFolder.exists() && nestedVideosFolder.isDirectory()) {
+            return "Streaming/videos";
+        }
+
+        File projectNestedVideosFolder = new File("StreamingServerClient/Streaming/videos");
+
+        if (projectNestedVideosFolder.exists() && projectNestedVideosFolder.isDirectory()) {
+            return "StreamingServerClient/Streaming/videos";
+        }
+
+        return "videos";
     }
 }

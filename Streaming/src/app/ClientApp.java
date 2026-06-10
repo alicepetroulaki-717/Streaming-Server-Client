@@ -3,6 +3,7 @@ package app;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +23,8 @@ public class ClientApp {
 
     private static final String SERVER_HOST = "127.0.0.1";
     private static final int SERVER_PORT = 5000;
-    private static final int STREAM_PORT = 6000;
-    private static final String FFMPEG_COMMAND = "ffmpeg";
+    private static final String FFMPEG_COMMAND = "C:\\Users\\user\\OneDrive\\Desktop\\ffmpeg-8.1.1-essentials_build\\bin\\ffmpeg.exe";
+    private static final String FFPLAY_COMMAND = "C:\\Users\\user\\OneDrive\\Desktop\\ffmpeg-8.1.1-essentials_build\\bin\\ffplay.exe";
 
     private static ClientGui clientGui;
     private static ConnectionSpeedEstimator speedEstimator;
@@ -40,10 +41,10 @@ public class ClientApp {
 
             clientGui = new ClientGui();
             speedEstimator = new ConnectionSpeedEstimator();
-            clientPlayer = new ClientPlayer(FFMPEG_COMMAND);
+            clientPlayer = new ClientPlayer(FFMPEG_COMMAND, FFPLAY_COMMAND);
 
             clientGui.setVisible(true);
-            clientGui.setStatus("Ετοιμο για συνδεση");
+            clientGui.setStatus("Ready for connection");
 
             double connectionSpeedMbps = speedEstimator.estimateConnectionSpeed();
             clientGui.setConnectionSpeed(connectionSpeedMbps);
@@ -55,7 +56,7 @@ public class ClientApp {
 
     private static void loadAvailableVideos(double connectionSpeedMbps) {
         try {
-            clientGui.setStatus("Connection with the server");
+            clientGui.setStatus("Connecting with the server");
 
             socket = new Socket(SERVER_HOST, SERVER_PORT);
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -72,14 +73,14 @@ public class ClientApp {
             List<String> availableVideos = readVideoListFromServer(reader);
 
             if (availableVideos == null || availableVideos.isEmpty()) {
-                clientGui.showError("No videos found for this type and speed");
+                clientGui.showError("No videos found for this format and speed");
                 clientGui.setStatus("No videos found");
                 closeConnection();
                 return;
             }
 
             clientGui.showVideos(availableVideos);
-            clientGui.setStatus("There are " + availableVideos.size() + "available videos");
+            clientGui.setStatus("There are " + availableVideos.size() + " available videos");
             clientGui.showInfo("List of available videos loaded successfully");
 
         } catch (Exception e) {
@@ -87,7 +88,7 @@ public class ClientApp {
             logger.severe("Error connecting with server: " + e.getMessage());
 
             clientGui.showError("Error connecting with server");
-            clientGui.setStatus("Connection Error");
+            clientGui.setStatus("Connection error");
             closeConnection();
         }
     }
@@ -95,7 +96,7 @@ public class ClientApp {
     private static void startSelectedVideo() {
         try {
             if (socket == null || socket.isClosed() || writer == null || reader == null) {
-                clientGui.showError("Must load list of available videos first");
+                clientGui.showError("You must load the list of available videos first");
                 return;
             }
 
@@ -114,15 +115,23 @@ public class ClientApp {
                 logger.info("No protocol selected. Automatically selected: " + selectedProtocol);
             }
 
-            boolean playerStarted = clientPlayer.startReceptionAndPlayback(selectedProtocol, STREAM_PORT);
+            int streamPort = findFreePort();
+            boolean saveVideo = clientGui.isSaveVideoSelected();
+
+            boolean playerStarted = clientPlayer.startReceptionAndPlayback(
+                    selectedProtocol,
+                    streamPort,
+                    saveVideo,
+                    selectedVideo
+            );
 
             if (!playerStarted) {
-                clientGui.showError("Failed to download video");
+                clientGui.showError("Failed to start video reception");
                 clientGui.setStatus("Failed to start player");
                 return;
             }
 
-            String streamRequest = selectedVideo + "|" + selectedProtocol.name() + "|" + STREAM_PORT;
+            String streamRequest = selectedVideo + "|" + selectedProtocol.name() + "|" + streamPort;
             writer.println(streamRequest);
 
             String serverResponse = reader.readLine();
@@ -144,7 +153,7 @@ public class ClientApp {
                 clientGui.showError("Server got an error: " + serverResponse);
                 clientGui.setStatus("Error from server");
             } else {
-                clientGui.showInfo("Received response from server " + serverResponse);
+                clientGui.showInfo("Received response from server: " + serverResponse);
                 clientGui.setStatus("Response from server");
             }
 
@@ -196,6 +205,12 @@ public class ClientApp {
         }
 
         return TransportProtocol.RTP_UDP;
+    }
+
+    private static int findFreePort() throws Exception {
+        try (ServerSocket serverSocket = new ServerSocket(0)) {
+            return serverSocket.getLocalPort();
+        }
     }
 
     private static void closeConnection() {

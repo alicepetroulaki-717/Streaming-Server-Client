@@ -1,30 +1,42 @@
-git reset
 
-@"
-# Default ignored files
-/shelf/
-/workspace.xml
-# Editor-based HTTP Client requests
-/httpRequests/
-# Ignored default folder with query files
-/queries/
-# Datasource local storage ignored files
-/dataSources/
-/dataSources.local.xml
-# IntelliJ
 .idea/
 *.iml
+*.iws
+*.ipr
 
-# Build folders
+
 target/
-bin/
 out/
+bin/
+build/
+*.class
+*.jar
+*.war
+*.ear
 
-# Logs
+
 logs/
 *.log
+statistics.txt
+Streaming/logs/
 
-# OS files
+recordings/
+Streaming/recordings/
+*_received.ts
+
+videos/
+Streaming/videos/
+
+ffmpeg/
+ffmpeg-*/
+*.exe
+
+
 .DS_Store
 Thumbs.db
-"@ | Set-Content .gitignore
+desktop.ini
+
+
+*.tmp
+*.temp
+*.bak

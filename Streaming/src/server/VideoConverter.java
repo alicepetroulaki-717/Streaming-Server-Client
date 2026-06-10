@@ -11,12 +11,12 @@ import model.VideoFile;
 import util.VideoNameParser;
 
 public class VideoConverter {
-    private String videoFilePath;
-    private String FfmpegCommand;
+    private final String videoFilePath;
+    private final String ffmpegCommand;
 
     public VideoConverter(String videoFilePath, String FfmpegCommand) {
         this.videoFilePath = videoFilePath;
-        this.FfmpegCommand = FfmpegCommand;
+        this.ffmpegCommand = FfmpegCommand;
     }
 
     public void createMissingVideos(Map<String, List<VideoFile>> videoMap) {
@@ -114,25 +114,41 @@ public class VideoConverter {
     }
 
     private boolean startConversion(String inputPath, String outputPath, int resolutionHeight) {
-        List<String> entoli = new ArrayList<>();
-        entoli.add(FfmpegCommand);
-        entoli.add("-i");
-        entoli.add(inputPath);
-        entoli.add("-vf");
-        entoli.add("scale=-2:" + resolutionHeight);
-        entoli.add("-y");
-        entoli.add(outputPath);
+        List<String> command = new ArrayList<>();
 
-        ProcessBuilder processBuilder = new ProcessBuilder(entoli);
+        command.add(ffmpegCommand);
+
+        command.add("-nostdin");
+
+        command.add("-y");
+
+        command.add("-i");
+        command.add(inputPath);
+
+        command.add("-vf");
+        command.add("scale=-2:" + resolutionHeight);
+
+        command.add("-preset");
+        command.add("ultrafast");
+
+        command.add(outputPath);
+
+        ProcessBuilder processBuilder = new ProcessBuilder(command);
+
         processBuilder.redirectErrorStream(true);
+        processBuilder.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
         try {
             Process process = processBuilder.start();
             int exitCode = process.waitFor();
 
             return exitCode == 0;
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
             System.out.println("Error while converting video: " + e.getMessage());
+            return false;
+        } catch (InterruptedException e) {
+            System.out.println("Video conversion was interrupted: " + e.getMessage());
+            Thread.currentThread().interrupt();
             return false;
         }
     }

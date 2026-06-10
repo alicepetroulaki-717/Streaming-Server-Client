@@ -1,10 +1,11 @@
 package model;
 
 public class VideoFile {
-    private String videoName;
-    private String resolution;
-    private String type;
-    private String filePath;
+
+    private final String videoName;
+    private final String resolution;
+    private final String type;
+    private final String filePath;
 
     public VideoFile(String videoName, String resolution, String type, String filePath) {
         this.videoName = videoName;
@@ -17,32 +18,16 @@ public class VideoFile {
         return videoName;
     }
 
-    public void setVideoName(String videoName) {
-        this.videoName = videoName;
-    }
-
     public String getResolution() {
         return resolution;
-    }
-
-    public void setResolution(String resolution) {
-        this.resolution = resolution;
     }
 
     public String getType() {
         return type;
     }
 
-    public void setType(String type) {
-        this.type = type;
-    }
-
     public String getFilePath() {
         return filePath;
-    }
-
-    public void setFilePath(String filePath) {
-        this.filePath = filePath;
     }
 
     public String fullFile() {
@@ -52,8 +37,8 @@ public class VideoFile {
     @Override
     public String toString() {
         return "Video: " + videoName +
-               ", Resolution: " + resolution +
-               ", Type: " + type +
-               ", Path: " + filePath;
+                ", Resolution: " + resolution +
+                ", Type: " + type +
+                ", Path: " + filePath;
     }
 }

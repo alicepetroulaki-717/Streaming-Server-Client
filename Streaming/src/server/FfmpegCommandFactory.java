@@ -6,10 +6,11 @@ import java.util.List;
 import model.TransportProtocol;
 
 public class FfmpegCommandFactory {
-    private String FfmpegCommand;
 
-    public FfmpegCommandFactory(String FfmpegCommand) {
-        this.FfmpegCommand = FfmpegCommand;
+    private final String ffmpegCommand;
+
+    public FfmpegCommandFactory(String ffmpegCommand) {
+        this.ffmpegCommand = ffmpegCommand;
     }
 
     public List<String> createServerStreamCommands(
@@ -31,47 +32,47 @@ public class FfmpegCommandFactory {
     }
 
     private List<String> createTcpCommand(String videoPath, String clientAddress, int port) {
-        List<String> entry = new ArrayList<>();
+        List<String> command = new ArrayList<>();
 
-        entry.add(FfmpegCommand);
-        entry.add("-re");
-        entry.add("-i");
-        entry.add(videoPath);
-        entry.add("-f");
-        entry.add("mpegts");
-        entry.add("tcp://" + clientAddress + ":" + port + "?listen=0");
+        command.add(ffmpegCommand);
+        command.add("-re");
+        command.add("-i");
+        command.add(videoPath);
+        command.add("-f");
+        command.add("mpegts");
+        command.add("tcp://" + clientAddress + ":" + port + "?listen=0");
 
-        return entry;
+        return command;
     }
 
     private List<String> createUdpCommand(String videoPath, String clientAddress, int port) {
-        List<String> entry = new ArrayList<>();
+        List<String> command = new ArrayList<>();
 
-        entry.add(FfmpegCommand);
-        entry.add("-re");
-        entry.add("-i");
-        entry.add(videoPath);
-        entry.add("-f");
-        entry.add("mpegts");
-        entry.add("udp://" + clientAddress + ":" + port);
+        command.add(ffmpegCommand);
+        command.add("-re");
+        command.add("-i");
+        command.add(videoPath);
+        command.add("-f");
+        command.add("mpegts");
+        command.add("udp://" + clientAddress + ":" + port + "?buffer_size=1000000");
 
-        return entry;
+        return command;
     }
 
     private List<String> createRtpUdpCommand(String videoPath, String clientAddress, int port) {
-        List<String> entry = new ArrayList<>();
+        List<String> command = new ArrayList<>();
 
-        entry.add(FfmpegCommand);
-        entry.add("-re");
-        entry.add("-i");
-        entry.add(videoPath);
-        entry.add("-an");
-        entry.add("-c:v");
-        entry.add("libx264");
-        entry.add("-f");
-        entry.add("rtp");
-        entry.add("rtp://" + clientAddress + ":" + port);
+        command.add(ffmpegCommand);
+        command.add("-re");
+        command.add("-i");
+        command.add(videoPath);
+        command.add("-an");
+        command.add("-c:v");
+        command.add("libx264");
+        command.add("-f");
+        command.add("rtp");
+        command.add("rtp://" + clientAddress + ":" + port);
 
-        return entry;
+        return command;
     }
 }
